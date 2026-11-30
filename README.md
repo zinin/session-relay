@@ -1,9 +1,9 @@
 # session-relay
 
 Run an implementation plan until the context fills up, pause at a clean checkpoint, and hand
-the work to a fresh session. An [Agent Skills](https://agentskills.io) plugin for Claude Code
-and Grok, with local Codex CLI 0.157.1 support (verified end-to-end through `codex exec` on
-Linux). Split out of claude-mesh 0.15.0.
+the work to a fresh session. An [Agent Skills](https://agentskills.io) plugin for Claude Code,
+Grok, Antigravity (`agy`), and local Codex CLI 0.157.1 (verified end-to-end through
+`codex exec` on Linux). Split out of claude-mesh 0.15.0.
 
 ## Skills
 
@@ -18,7 +18,9 @@ Linux). Split out of claude-mesh 0.15.0.
   `signals.json` exists, do-plan also warns when the threshold is not below 85% of the model's
   context window.
   Codex uses a separate parent hook and a checkpoint check of the last completed
-  model request; see its setup and limits below. Unsupported hosts refuse to start.
+  model request; see its setup and limits below. Antigravity (`agy`) and other
+  unsupported hosts refuse to start `do-plan` (on `agy`, the four pause/handoff
+  skills below work natively).
 - **`/session-relay:pause-after-current-task`** — finish the current task in full (spec review,
   code review, fixes), then stop before the next one.
 - **`/session-relay:continue-plan-fresh-session`**, **`/session-relay:exec-plan-fresh-session`**,
@@ -43,6 +45,20 @@ Claude Code and Grok also need `jq` for state and context hooks.
 Nothing to do when Claude Code has it: Grok loads the plugins Claude Code installed. Without
 Claude Code: `grok plugin marketplace add zinin/agent-plugins`, then
 `grok plugin install session-relay --trust`.
+
+### Antigravity (agy)
+
+```bash
+agy plugin install https://github.com/zinin/session-relay
+```
+
+Or install from a local clone: `agy plugin install /path/to/session-relay`. Antigravity loads
+the native `.antigravity-plugin/plugin.json` manifest with no hooks registered. The four pause
+and handoff skills work as `/session-relay:transfer-session`,
+`/session-relay:exec-plan-fresh-session`, `/session-relay:continue-plan-fresh-session`, and
+`/session-relay:pause-after-current-task`. `/session-relay:do-plan` is not supported on `agy`
+and refuses to start; run plans with `/superpowers:subagent-driven-development` and pause
+manually with `/session-relay:pause-after-current-task`.
 
 ### Codex
 

@@ -16,6 +16,7 @@ How you learn that the threshold was crossed depends on the host:
 
 - **Claude Code:** the `PostToolUse` hook `check-context-size.sh` injects a `STOP` reminder into the model context. That is the primary signal. Follow Step 6.
 - **Codex:** follow **Codex startup** below instead of Steps 1–2. A separate parent hook reads the last completed request's usage from the exact session transcript. Startup requires a fresh hook receipt; missing telemetry never means zero.
+- **Antigravity (`agy`):** context-threshold auto-pause is not supported here (the plugin registers no hooks in `agy`). Step 1 refuses to start; run the plan via `/superpowers:subagent-driven-development` and use `/session-relay:pause-after-current-task` when you want to stop at a checkpoint.
 - **Anywhere else** (a bare terminal): no supported context signal. Step 1 refuses to start there.
 - **Grok:** that hook is **not the primary** STOP channel. Grok ignores `PostToolUse` stdout, and the model does not receive the status-line `/session-info` / `/context` numbers. After each task checkpoint, read `contextTokensUsed` from the session `signals.json` (path echoed as `CONTEXT_SIGNALS=` in Step 1). If it is `>=` the STOP threshold, treat that as STOP and follow Step 6. Do not wait for a hook reminder.
 
@@ -41,6 +42,9 @@ if [ -z "${CLAUDECODE:-}" ] && [ -z "${GROK_SESSION_ID:-}" ]; then
     if [ -n "${CODEX_SESSION_ID:-}${CODEX_THREAD_ID:-}" ]; then
         echo "HOST=codex — follow codex.md next to this skill; do not execute legacy Steps 1–2"
         exit 0
+    elif [ -n "${ANTIGRAVITY_AGENT:-}${ANTIGRAVITY_CONVERSATION_ID:-}" ]; then
+        echo "/session-relay:do-plan: do-plan здесь не поддерживается: автопауза по контексту в Antigravity (agy) не реализована. Запускайте план через /superpowers:subagent-driven-development и используйте /session-relay:pause-after-current-task для ручной паузы." >&2
+        exit 1
     fi
     echo "/session-relay:do-plan: do-plan здесь не поддерживается: нет сигнала о заполнении контекста (нужен Claude Code или Grok). В Codex, даже без CODEX_SESSION_ID/CODEX_THREAD_ID, следуйте codex.md рядом с этим навыком." >&2
     exit 1
