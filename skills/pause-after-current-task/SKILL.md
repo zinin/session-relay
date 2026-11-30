@@ -27,14 +27,15 @@ If none of the above applies, there is **no current task** (states A, E, or F be
 
 Identify your state in the per-task loop, then act.
 
-On hosts without a `Skill` tool (including Codex), reading and following this file
-is the invocation. Use the host's available task tracker instead of inventing
-`TodoWrite`. On such hosts, at the checkpoint also persist completed task IDs,
-review results, commits and the next unstarted task in the plan or its adjacent
-progress file. That file, referenced by the continuation prompt, is the source of
-progress in a fresh session. On Codex, finish the active run with the
-`finish RUN_ID` command in `do-plan/codex.md` after saving progress; retain the
-run ID through compaction, or recover it with `status` from `do-plan/codex.md`.
+On hosts without a `Skill` tool (including Codex and Antigravity / `agy`), reading
+and following this file is the invocation. Use the host's available task tracker
+(`update_steps` / task artifact) instead of inventing `TodoWrite`. On such hosts, at
+the checkpoint also persist completed task IDs, review results, commits and the next
+unstarted task in the plan, its adjacent progress file, or the SDD ledger
+(`progress.md`). That file, referenced by the continuation prompt, is the source of
+progress in a fresh session. On Codex, finish the active run with the `finish RUN_ID`
+command in `do-plan/codex.md` after saving progress; retain the run ID through
+compaction, or recover it with `status` from `do-plan/codex.md`.
 
 ### State A — Plan loaded, nothing dispatched yet
 
@@ -57,8 +58,10 @@ There is no current task. **Stop immediately.** Do NOT dispatch Task 1.
 
 1. Dispatch code quality reviewer (`code-quality-reviewer-prompt.md` from the skill).
 2. If issues: implementer subagent fixes → code quality reviewer re-reviews. Loop until ✅ approved.
-3. Mark task complete in TodoWrite.
+3. Mark task complete in TodoWrite (or the host's task tracker / SDD ledger).
 4. **STOP.** Do NOT dispatch the next task.
+
+> In `superpowers` versions that combine both gates into a single task reviewer (`task-reviewer-prompt.md`, such as on Antigravity / `agy`), States C and D run in that combined review + fix loop — both verdicts (spec compliance ✅ and code quality ✅) remain mandatory before marking the task complete and stopping.
 
 ### State E — Between tasks (previous marked complete, next not yet dispatched)
 

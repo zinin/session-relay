@@ -14,12 +14,18 @@ This file is for work inside this repository. It is not a plugin component.
   fall back to the marketplace copy. After a change,
   `grok plugin uninstall session-relay --confirm` and install again, then start a new session.
   Keep exactly one snapshot: `ls -d ~/.grok/installed-plugins/session-relay-*` lists one entry.
+- **Antigravity (`agy`)**: validate first with `agy plugin validate .` (0 errors; warnings about
+  non-Antigravity files such as `AGENTS.md` and `hooks/hooks.json` are expected in a multi-tool
+  repo). Install a snapshot from the working tree with `agy plugin install "$PWD"` and verify
+  with `agy plugin list --json` (5 skills, no hooks). After a change, run
+  `agy plugin uninstall session-relay` and install again.
 
 ## While working in this repo
 
 - Agents never edit the user's `~/.config/session-relay/config.yaml`.
-- Do not bump `.claude-plugin/plugin.json` or `.codex-plugin/plugin.json` on a feature branch;
-  a release is a separate `chore(release): X.Y.Z` commit on master that bumps both to the same
-  version, with an annotated tag `session-relay--vX.Y.Z`.
+- Do not bump `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, or
+  `.antigravity-plugin/plugin.json` on a feature branch; a release is a separate
+  `chore(release): X.Y.Z` commit on master that bumps all three to the same version, with an
+  annotated tag `session-relay--vX.Y.Z`.
 - Before a PR: `git rm -r docs/superpowers/` when it exists, and commit.
 - Tests: `for f in tests/test-*.sh; do bash "$f"; done`.

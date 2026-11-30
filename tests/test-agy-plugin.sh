@@ -218,6 +218,43 @@ else
     echo "  SKIP: agy binary not on PATH; skipping live agy plugin validate"
 fi
 
+echo "== agy skills and docs contracts =="
+CONT="$REPO/skills/continue-plan-fresh-session/SKILL.md"
+PAUSE="$REPO/skills/pause-after-current-task/SKILL.md"
+README="$REPO/README.md"
+AGENTS="$REPO/AGENTS.md"
+
+assert_contains "continue-plan mentions Antigravity (agy)" "Antigravity" "$CONT"
+assert_contains "continue-plan mentions update_steps" "update_steps" "$CONT"
+assert_contains "continue-plan mentions SDD progress.md ledger" "progress.md" "$CONT"
+assert_not_contains "continue-plan generalizes beyond Codex-only fresh session" "fresh Codex session" "$CONT"
+
+assert_contains "pause-after-current-task mentions Antigravity (agy)" "Antigravity" "$PAUSE"
+assert_contains "pause-after-current-task mentions update_steps" "update_steps" "$PAUSE"
+assert_contains "pause-after-current-task covers combined task-reviewer-prompt.md" "task-reviewer-prompt.md" "$PAUSE"
+
+assert_contains "README mentions Antigravity" "Antigravity" "$README"
+assert_contains "README documents agy plugin install" "agy plugin install" "$README"
+if python3 - "$README" <<'PY'
+import pathlib, re, sys
+text = re.sub(r"\s+", " ", pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+ok = bool(re.search(
+    r"(do-plan.{0,80}(not supported|unsupported|refuses).{0,40}agy|"
+    r"agy.{0,80}(not supported|unsupported|refuses).{0,40}do-plan)",
+    text, re.I,
+))
+sys.exit(0 if ok else 1)
+PY
+then
+    pass "README explicitly states do-plan is unsupported on agy"
+else
+    fail "README explicitly states do-plan is unsupported on agy"
+fi
+
+assert_contains "AGENTS.md documents agy plugin validate" "agy plugin validate" "$AGENTS"
+assert_contains "AGENTS.md documents agy plugin install" "agy plugin install" "$AGENTS"
+assert_contains "AGENTS.md names .antigravity-plugin/plugin.json in release rule" ".antigravity-plugin/plugin.json" "$AGENTS"
+
 echo
 echo "RESULTS: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
