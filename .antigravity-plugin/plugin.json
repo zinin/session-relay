@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "session-relay",
   "displayName": "Session Relay",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Run a plan until the context fills up, pause at a clean checkpoint, and hand the work to a fresh session",
   "author": {
     "name": "Alexander V. Zinin",

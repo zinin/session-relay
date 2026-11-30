@@ -2,6 +2,23 @@
 
 All notable changes to session-relay will be documented here.
 
+## [0.18.0] - 2026-11-30
+
+### Added
+- **Native Antigravity (`agy`) plugin support.** Added `.antigravity-plugin/plugin.json` with
+  no root `hooks.json` so `agy` loads all five skills natively without staging Claude Code's
+  `hooks/hooks.json` (`0` hooks registered).
+- **Explicit `do-plan` refusal on Antigravity (`agy`).** Step 1 detects `ANTIGRAVITY_AGENT` /
+  `ANTIGRAVITY_CONVERSATION_ID` (after Claude Code, Grok, and Codex) and exits with a clear
+  message pointing to `/superpowers:subagent-driven-development` and
+  `/session-relay:pause-after-current-task`.
+
+### Changed
+- **Handoff and pause skills adapted for hosts without `Skill` / `TodoWrite`.**
+  `continue-plan-fresh-session` and `pause-after-current-task` cover Antigravity (`agy`)
+  alongside Codex (`update_steps` / task artifact, SDD `progress.md` ledger, and combined
+  `task-reviewer-prompt.md` support).
+
 ## [0.17.0] - 2026-09-27
 
 ### Added
