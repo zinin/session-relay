@@ -15,10 +15,11 @@ This file is for work inside this repository. It is not a plugin component.
   `grok plugin uninstall session-relay --confirm` and install again, then start a new session.
   Keep exactly one snapshot: `ls -d ~/.grok/installed-plugins/session-relay-*` lists one entry.
 - **Antigravity (`agy`)**: validate first with `agy plugin validate .` (0 errors; warnings about
-  non-Antigravity files such as `AGENTS.md` and `hooks/hooks.json` are expected in a multi-tool
-  repo). Install a snapshot from the working tree with `agy plugin install "$PWD"` and verify
-  with `agy plugin list --json` (5 skills, no hooks). After a change, run
-  `agy plugin uninstall session-relay` and install again.
+  non-Antigravity files such as `AGENTS.md` and `hooks/hooks.json`, plus the 24 KB body-size
+  warning on `skills/do-plan/SKILL.md` — benign because Step 1 refuses early on `agy` — are
+  expected in a multi-tool repo). Install a snapshot from the working tree with
+  `agy plugin install "$PWD"` and verify with `agy plugin list --json` (5 skills, no hooks). After
+  a change, run `agy plugin uninstall session-relay` and install again.
 
 ## While working in this repo
 

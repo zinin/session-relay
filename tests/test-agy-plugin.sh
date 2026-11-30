@@ -101,13 +101,16 @@ if not (name == claude.get("name") == codex.get("name") == "session-relay"):
         f"name mismatch across manifests: agy={name!r} claude={claude.get('name')!r} codex={codex.get('name')!r}"
     )
 
-if not (agy.get("version") == claude.get("version") == codex.get("version")):
+ver = agy.get("version")
+if not isinstance(ver, str) or not ver.strip():
+    errors.append(f"version must be a non-empty string, got {ver!r}")
+elif not (ver == claude.get("version") == codex.get("version")):
     errors.append(
-        f"version mismatch across manifests: agy={agy.get('version')!r} "
+        f"version mismatch across manifests: agy={ver!r} "
         f"claude={claude.get('version')!r} codex={codex.get('version')!r}"
     )
 
-for field in ("displayName", "description", "repository", "license", "keywords"):
+for field in ("displayName", "description", "author", "repository", "license", "keywords"):
     val = agy.get(field)
     if not val:
         errors.append(f"empty or missing field: {field}")
@@ -224,14 +227,18 @@ PAUSE="$REPO/skills/pause-after-current-task/SKILL.md"
 README="$REPO/README.md"
 AGENTS="$REPO/AGENTS.md"
 
-assert_contains "continue-plan mentions Antigravity (agy)" "Antigravity" "$CONT"
+assert_contains "continue-plan mentions Antigravity / agy" 'Antigravity / `agy`' "$CONT"
 assert_contains "continue-plan mentions update_steps" "update_steps" "$CONT"
 assert_contains "continue-plan mentions SDD progress.md ledger" "progress.md" "$CONT"
 assert_not_contains "continue-plan generalizes beyond Codex-only fresh session" "fresh Codex session" "$CONT"
 
-assert_contains "pause-after-current-task mentions Antigravity (agy)" "Antigravity" "$PAUSE"
+assert_contains "pause-after-current-task mentions Antigravity / agy" 'Antigravity / `agy`' "$PAUSE"
 assert_contains "pause-after-current-task mentions update_steps" "update_steps" "$PAUSE"
 assert_contains "pause-after-current-task covers combined task-reviewer-prompt.md" "task-reviewer-prompt.md" "$PAUSE"
+assert_contains "pause-after-current-task checklist generalizes TodoWrite row" "| Mark task complete in TodoWrite (or host tracker / SDD ledger) |" "$PAUSE"
+assert_contains "pause-after-current-task checklist mentions combined task reviewer" "(or combined task reviewer)" "$PAUSE"
+assert_not_contains "pause-after-current-task State B does not hardcode TodoWrite alone" "mark the task BLOCKED in TodoWrite." "$PAUSE"
+assert_not_contains "pause-after-current-task Bottom Line does not hardcode TodoWrite alone" "the repo and TodoWrite must be" "$PAUSE"
 
 assert_contains "README mentions Antigravity" "Antigravity" "$README"
 assert_contains "README documents agy plugin install" "agy plugin install" "$README"
@@ -252,6 +259,7 @@ else
 fi
 
 assert_contains "AGENTS.md documents agy plugin validate" "agy plugin validate" "$AGENTS"
+assert_contains "AGENTS.md documents expected do-plan 24 KB validate warning" "skills/do-plan/SKILL.md" "$AGENTS"
 assert_contains "AGENTS.md documents agy plugin install" "agy plugin install" "$AGENTS"
 assert_contains "AGENTS.md names .antigravity-plugin/plugin.json in release rule" ".antigravity-plugin/plugin.json" "$AGENTS"
 

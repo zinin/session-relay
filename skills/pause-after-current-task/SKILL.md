@@ -46,7 +46,7 @@ There is no current task. **Stop immediately.** Do NOT dispatch Task 1.
 1. Let the implementer return.
 2. Handle return status per the skill (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED).
 3. On DONE or DONE_WITH_CONCERNS (with concerns addressed): proceed to State C.
-4. On BLOCKED that cannot be resolved without architectural change or plan revision: escalate to user, stop here, mark the task BLOCKED in TodoWrite. That counts as "finishing" the current task for pause purposes — the user decides what to do next.
+4. On BLOCKED that cannot be resolved without architectural change or plan revision: escalate to user, stop here, mark the task BLOCKED in TodoWrite (or the host's task tracker / SDD ledger). That counts as "finishing" the current task for pause purposes — the user decides what to do next.
 
 ### State C — Implementer DONE → run spec compliance review
 
@@ -76,11 +76,11 @@ You're past the loop. **Stop wherever you are.** Do NOT advance to a new phase, 
 | Step | Required? |
 |------|-----------|
 | Let implementer subagent reach DONE (or escalate BLOCKED) | Yes |
-| Spec compliance review | **Yes — never skip** |
+| Spec compliance review (or combined task reviewer) | **Yes — never skip** |
 | Spec re-review loop until ✅ approved | **Yes — never skip** |
-| Code quality review | **Yes — never skip** |
+| Code quality review (or combined task reviewer) | **Yes — never skip** |
 | Code re-review loop until ✅ approved | **Yes — never skip** |
-| Mark task complete in TodoWrite | Yes |
+| Mark task complete in TodoWrite (or host tracker / SDD ledger) | Yes |
 | Dispatch next task's implementer | **NO** |
 | Final full-implementation review | **NO** |
 | `superpowers:finishing-a-development-branch` | **NO** |
@@ -99,7 +99,7 @@ After stopping, output a checkpoint summary. Pick the variant matching your stop
     Implementer:  ✅ commits <hash>, <hash>
     Spec review:  ✅ approved
     Code review:  ✅ approved
-    TodoWrite:    completed
+    Tracker:      completed (TodoWrite / host tracker / SDD ledger)
 
 Прогресс по плану:
   [x] Task 1: <title>
@@ -182,4 +182,4 @@ Implementer статус: BLOCKED
 
 ## Bottom Line
 
-At the moment you stop, the repo and TodoWrite must be in **exactly the state they would be if `subagent-driven-development` had just finished the current task and were about to dispatch the next implementer — except you are NOT dispatching it.** That's the checkpoint the user wants.
+At the moment you stop, the repo and task tracker (TodoWrite or the host tracker / SDD ledger) must be in **exactly the state they would be if `subagent-driven-development` had just finished the current task and were about to dispatch the next implementer — except you are NOT dispatching it.** That's the checkpoint the user wants.
