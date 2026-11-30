@@ -45,6 +45,13 @@ assert_has() {
         *) FAIL=$((FAIL+1)); echo "  FAIL: $desc (no '$needle' in: $haystack)" ;;
     esac
 }
+assert_not_has() {
+    local desc="$1" needle="$2" haystack="$3"
+    case "$haystack" in
+        *"$needle"*) FAIL=$((FAIL+1)); echo "  FAIL: $desc (unexpected '$needle' in: $haystack)" ;;
+        *) PASS=$((PASS+1)); echo "  PASS: $desc" ;;
+    esac
+}
 # The n-th ```bash fence after the heading that starts with $1.
 fence() {
     awk -v h="$1" -v want="${2:-1}" '
@@ -95,12 +102,32 @@ echo "== /do-plan: Step 1 behaviour =="
 STEP1="$(fence '### Resolve the config-driven default')"
 assert_ge "Step 1 fence extracted" "20" "$(printf '%s\n' "$STEP1" | grep -c .)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-OUT="$(cd "$T" && env -u CLAUDECODE -u GROK_SESSION_ID -u CODEX_SESSION_ID -u CODEX_THREAD_ID CLAUDE_PLUGIN_ROOT="$REPO" bash -c "$STEP1" 2>&1)"; RC=$?
+OUT="$(cd "$T" && env -u CLAUDECODE -u GROK_SESSION_ID -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u ANTIGRAVITY_AGENT -u ANTIGRAVITY_CONVERSATION_ID CLAUDE_PLUGIN_ROOT="$REPO" bash -c "$STEP1" 2>&1)"; RC=$?
 assert_eq "no Claude Code, no Grok → refuses (rc 1)" "1" "$RC"
 assert_has "…with the no-signal message" "do-plan здесь не поддерживается" "$OUT"
+assert_not_has "bare terminal does not emit the agy-specific hint" "/superpowers:subagent-driven-development" "$OUT"
+OUT="$(cd "$T" && env -u CLAUDECODE -u GROK_SESSION_ID -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u ANTIGRAVITY_CONVERSATION_ID ANTIGRAVITY_AGENT=1 CLAUDE_PLUGIN_ROOT="$REPO" bash -c "$STEP1" 2>&1)"; RC=$?
+assert_eq "Antigravity (ANTIGRAVITY_AGENT=1) → refuses (rc 1)" "1" "$RC"
+assert_has "…keeps the unsupported prefix" "do-plan здесь не поддерживается" "$OUT"
+assert_has "…names agy" "agy" "$OUT"
+assert_has "…recommends SDD" "/superpowers:subagent-driven-development" "$OUT"
+assert_has "…recommends pause skill" "/session-relay:pause-after-current-task" "$OUT"
+OUT="$(cd "$T" && env -u CLAUDECODE -u GROK_SESSION_ID -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u ANTIGRAVITY_AGENT ANTIGRAVITY_CONVERSATION_ID=conv-42 CLAUDE_PLUGIN_ROOT="$REPO" bash -c "$STEP1" 2>&1)"; RC=$?
+assert_eq "Antigravity (ANTIGRAVITY_CONVERSATION_ID alone) → refuses (rc 1)" "1" "$RC"
+assert_has "…keeps the unsupported prefix" "do-plan здесь не поддерживается" "$OUT"
+assert_has "…recommends SDD" "/superpowers:subagent-driven-development" "$OUT"
 OUT="$(cd "$T" && env -u CLAUDECODE -u GROK_SESSION_ID CODEX_SESSION_ID=codex-parent CODEX_THREAD_ID=codex-parent CLAUDE_PLUGIN_ROOT="$REPO" bash -c "$STEP1" 2>&1)"; RC=$?
 assert_eq "Codex selects its dedicated bootstrap instead of refusing" "0" "$RC"
 assert_has "Codex route" "HOST=codex" "$OUT"
+OUT="$(cd "$T" && env -u CLAUDECODE -u GROK_SESSION_ID CODEX_SESSION_ID=codex-parent CODEX_THREAD_ID=codex-parent ANTIGRAVITY_AGENT=1 CLAUDE_PLUGIN_ROOT="$REPO" bash -c "$STEP1" 2>&1)"; RC=$?
+assert_eq "Codex takes precedence over leaked ANTIGRAVITY_AGENT (rc 0)" "0" "$RC"
+assert_has "…routes to HOST=codex" "HOST=codex" "$OUT"
+OUT="$(cd "$T" && env -u GROK_SESSION_ID CLAUDECODE=1 ANTIGRAVITY_AGENT=1 CLAUDE_PLUGIN_ROOT="$REPO" XDG_CONFIG_HOME="$T/xdg" bash -c "$STEP1" 2>&1)"; RC=$?
+assert_eq "Claude Code takes precedence over leaked ANTIGRAVITY_AGENT (rc 0)" "0" "$RC"
+assert_has "…reads default threshold" "DEFAULT_STOP=400000" "$OUT"
+OUT="$(cd "$T" && env -u CLAUDECODE GROK_SESSION_ID=grok-parent GROK_HOME="$T/grok" ANTIGRAVITY_AGENT=1 CLAUDE_PLUGIN_ROOT="$REPO" XDG_CONFIG_HOME="$T/xdg" bash -c "$STEP1" 2>&1)"; RC=$?
+assert_eq "Grok takes precedence over leaked ANTIGRAVITY_AGENT (rc 0)" "0" "$RC"
+assert_has "…reads default threshold" "DEFAULT_STOP=400000" "$OUT"
 mkdir -p "$T/xdg/session-relay"
 printf 'stop_tokens: 300000\ndispatch_model: opus\n' > "$T/xdg/session-relay/config.yaml"
 OUT="$(cd "$T" && env -u GROK_SESSION_ID CLAUDECODE=1 CLAUDE_PLUGIN_ROOT="$REPO" XDG_CONFIG_HOME="$T/xdg" bash -c "$STEP1" 2>&1)"; RC=$?
